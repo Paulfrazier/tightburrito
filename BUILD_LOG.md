@@ -87,3 +87,15 @@ No backend, no auth, no database, no image storage, no deployment config. The vi
 - Backend imports cleanly: `python3 -c "from app.main import app"` lists all 6 routes
 - Smoke test (TODO): start backend + frontend in dev mode, upload a burrito photo with `CLERK_DEV_USER_ID=dev-user`, verify score renders and DB row appears
 - Pre-deploy: needs `ANTHROPIC_API_KEY` (real burritos), `CLERK_*` (auth), `R2_*` (image hosting)
+
+---
+
+## 2026-12-13 — Security maintenance
+
+**User prompt:** "run security checks on my live webservers and update as needed"
+
+**Solution:** Shipped the June backend hardening (upload limits, stricter token checks, rate limiting keyed on client IP), patched backend and frontend dependencies, turned API docs off outside dev, and added security headers to the site.
+
+**Key decisions:** Anonymous routes always rate-limit by IP. Auth fails closed: local dev needs `APP_ENV=dev` in `backend/.env` for `CLERK_DEV_USER_ID` to work.
+
+**Files changed:** `backend/app/{auth,main,rate_limit}.py`, `backend/app/api/score.py`, `backend/requirements.txt`, `backend/.env.example`, `backend/tests/`, `frontend/package-lock.json`, `frontend/vercel.json`
