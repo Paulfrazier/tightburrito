@@ -12,6 +12,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.auth import _is_production
 from app.database import Base, engine
 from app.models import *  # noqa: F401,F403  — registers models with Base
 
@@ -19,7 +20,9 @@ logging.basicConfig(level=logging.INFO)
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Tight Burrito", version="0.1.0")
+# Interactive docs and the schema are for local dev only.
+_docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if _is_production() else {}
+app = FastAPI(title="Tight Burrito", version="0.1.0", **_docs)
 
 origins: list[str] = []
 frontend_url = os.environ.get("FRONTEND_URL")
@@ -54,4 +57,4 @@ def health():
 
 @app.get("/")
 def root():
-    return {"message": "Tight Burrito API", "docs": "/docs"}
+    return {"message": "Tight Burrito API"}
